@@ -1,13 +1,17 @@
 #!/bin/sh
 # Run on your PC inside your clone of the Swords repo.
 #   sh push_parts.sh /path/to/cc0_swords [part_mb=50] [per_push=4]
-# Packs the folder (images are already compressed, so no gzip), cuts it into parts into incoming/,
+# Takes a folder or a .zip. A folder is packed (images are already compressed, so no gzip), cuts it into parts into incoming/,
 # then commits and pushes a few parts at a time. If a push fails it retries; run it again after a stop and it continues.
 SRC="$1"; MB="${2:-50}"; PER="${3:-4}"
-[ -d "$SRC" ] || { echo "usage: sh push_parts.sh /path/to/cc0_swords [part_mb] [per_push]"; exit 1; }
+[ -e "$SRC" ] || { echo "usage: sh push_parts.sh /path/to/cc0_swords(.zip) [part_mb] [per_push]"; exit 1; }
 mkdir -p incoming
 if ! ls incoming/swords_*.part >/dev/null 2>&1; then
-  tar cf - -C "$(dirname "$SRC")" "$(basename "$SRC")" | split -b "${MB}m" -d -a 4 - incoming/swords_
+  if [ -f "$SRC" ]; then   # a zip (or any single file): cut it as it is
+    split -b "${MB}m" -d -a 4 "$SRC" incoming/swords_
+  else
+    tar cf - -C "$(dirname "$SRC")" "$(basename "$SRC")" | split -b "${MB}m" -d -a 4 - incoming/swords_
+  fi
   for f in incoming/swords_[0-9]*; do case "$f" in *.part) ;; *) mv "$f" "$f.part";; esac; done
 fi
 n=0
