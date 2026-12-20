@@ -5,6 +5,7 @@
 # then commits and pushes a few parts at a time. If a push fails it retries; run it again after a stop and it continues.
 SRC="$1"; MB="${2:-50}"; PER="${3:-4}"
 [ -e "$SRC" ] || { echo "usage: sh push_parts.sh /path/to/cc0_swords(.zip) [part_mb] [per_push]"; exit 1; }
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "STOP: run this inside your clone of the Swords repo (cd ~/Desktop/Swords), not in another folder."; exit 1; }
 mkdir -p incoming
 if ! ls incoming/swords_*.part >/dev/null 2>&1; then
   if [ -f "$SRC" ]; then   # a zip (or any single file): cut it as it is
